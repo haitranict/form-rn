@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: '#DADCE0', borderRadius: 8,
     minHeight: 48, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: '#fff',
   },
-  triggerText: { flex: 1, fontSize: 16, color: '#202124' },
+  triggerText: { flex: 1, fontSize: 14, color: '#202124' },
   placeholder: { color: '#9AA0A6' },
   arrow: { fontSize: 12, color: '#5F6368' },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },

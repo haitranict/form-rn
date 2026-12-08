@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   outerChecked: { borderColor: '#4285F4' },
   inner: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#4285F4' },
-  label: { fontSize: 15, color: '#202124', flex: 1 },
+  label: { fontSize: 13.5, color: '#202124', flex: 1 },
   otherInput: {
     marginLeft: 30, borderWidth: 1, borderColor: '#DADCE0',
     borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6,

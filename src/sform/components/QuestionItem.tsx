@@ -29,6 +29,8 @@ interface Props {
   baseUrl?: string;          // Base URL for question images
   /** Chỉ xem, không cho chỉnh sửa câu trả lời (form bị khoá) */
   readOnly?: boolean;
+  /** Chế độ hiển thị: 'all' (danh sách) sẽ thu gọn cỡ chữ & padding */
+  displayMode?: 'all' | 'step';
   onChange: (question: Question, value: unknown, answerItem?: AnswerItem) => void;
 }
 
@@ -65,8 +67,10 @@ export function QuestionItem({
   dvhc2025,
   baseUrl,
   readOnly = false,
+  displayMode = 'all',
   onChange,
 }: Props) {
+  const isCompact = displayMode === 'all';
   // Ẩn nếu checkList bảo không hiển thị
   if (!checkItem?.isShow) return null;
 
@@ -100,17 +104,19 @@ export function QuestionItem({
   };
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, isCompact && styles.cardCompact]}>
       {/* Question title */}
-      <View style={styles.header}>
-        <Text style={styles.questionText}>
+      <View style={[styles.header, isCompact && styles.headerCompact]}>
+        <Text style={[styles.questionText, isCompact && styles.questionTextCompact]}>
           {question.questionName}
           {question.required && (
-            <Text style={styles.required}> *</Text>
+            <Text style={[styles.required, isCompact && styles.requiredCompact]}> *</Text>
           )}
         </Text>
         {constraint && (
-          <Text style={styles.constraint}>( {constraint} )</Text>
+          <Text style={[styles.constraint, isCompact && styles.constraintCompact]}>
+            ( {constraint} )
+          </Text>
         )}
       </View>
 
@@ -144,7 +150,11 @@ export function QuestionItem({
 
       {/* Answer */}
       <View
-        style={[styles.answerContainer, readOnly && styles.answerReadOnly]}
+        style={[
+          styles.answerContainer,
+          isCompact && styles.answerContainerCompact,
+          readOnly && styles.answerReadOnly,
+        ]}
         pointerEvents={readOnly ? (ansType === 10 ? 'auto' : 'none') : 'auto'}
       >
         <AnswerRenderer
@@ -248,8 +258,16 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
+  cardCompact: {
+    borderRadius: 10,
+    marginBottom: 10,
+    padding: 12,
+  },
   header: {
     marginBottom: 16,
+  },
+  headerCompact: {
+    marginBottom: 8,
   },
   questionText: {
     fontSize: 17,
@@ -258,10 +276,17 @@ const styles = StyleSheet.create({
     lineHeight: 24,
     letterSpacing: 0.1,
   },
+  questionTextCompact: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
   required: {
     color: '#EA4335',
     fontSize: 17,
     fontWeight: '700',
+  },
+  requiredCompact: {
+    fontSize: 14,
   },
   constraint: {
     fontSize: 13,
@@ -269,8 +294,15 @@ const styles = StyleSheet.create({
     marginTop: 6,
     fontStyle: 'italic',
   },
+  constraintCompact: {
+    fontSize: 11,
+    marginTop: 3,
+  },
   answerContainer: {
     minHeight: 48,
+  },
+  answerContainerCompact: {
+    minHeight: 38,
   },
   answerReadOnly: {
     opacity: 0.7,

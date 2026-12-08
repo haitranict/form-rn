@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     paddingHorizontal: 12,
-    fontSize: 16,
+    fontSize: 14,
     color: '#202124',
   },
 });

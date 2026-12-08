@@ -530,14 +530,56 @@ export function SFormResult({
         };
       }
 
-      // Upload các file audio local (chờ gửi) trước khi gọi apiInsertResult
+      // Chuẩn hóa metadata ảnh (bổ sung prefix /uploaded/ nếu chưa có) & upload audio local trước khi gửi
       try {
         const parsedQuestions: Question[] = JSON.parse(payload.spiralData || '[]');
-        let hasAudioUpdated = false;
+        let hasSpiralDataUpdated = false;
 
         for (const q of parsedQuestions) {
           const ans = q.anwserItem?.[0];
-          if (!ans || ans.anwserType !== 16 || !ans.anwserValue) continue;
+          if (!ans || !ans.anwserValue) continue;
+
+          // Ảnh / Camera: bổ sung prefix /uploaded/ vào metadata khi đẩy lên hệ thống
+          if (ans.anwserType === 7 || ans.anwserType === 8) {
+            let imgUrls: string[] = [];
+            try {
+              const parsed = JSON.parse(ans.anwserValue);
+              if (Array.isArray(parsed)) imgUrls = parsed;
+            } catch { continue; }
+
+            let imgChanged = false;
+            const normalizedImgUrls = imgUrls.map((uri) => {
+              if (
+                typeof uri !== 'string' ||
+                !uri ||
+                uri.startsWith('http://') ||
+                uri.startsWith('https://') ||
+                uri.startsWith('data:')
+              ) {
+                return uri;
+              }
+              const cleaned = uri
+                .replace(/^file:\/\//i, '')
+                .replace(/^content:\/\//i, '')
+                .replace(/^\/+/, '');
+              const withUploaded = cleaned.toLowerCase().startsWith('uploaded/')
+                ? `/${cleaned}`
+                : `/uploaded/${cleaned}`;
+              const fixed = normalizeUploadUrl(withUploaded);
+              if (fixed !== uri) {
+                imgChanged = true;
+              }
+              return fixed;
+            });
+
+            if (imgChanged) {
+              ans.anwserValue = JSON.stringify(normalizedImgUrls);
+              hasSpiralDataUpdated = true;
+            }
+            continue;
+          }
+
+          if (ans.anwserType !== 16) continue;
 
           let urls: string[] = [];
           try {
@@ -546,6 +588,7 @@ export function SFormResult({
           } catch { continue; }
 
           const nextUrls: string[] = [];
+          let audioChanged = false;
           for (const uri of urls) {
             const isLocal =
               typeof uri === 'string' &&
@@ -579,15 +622,16 @@ export function SFormResult({
               throw new Error('Upload file âm thanh thất bại');
             }
             nextUrls.push(normalizeUploadUrl(uploaded.fileUrl));
-            hasAudioUpdated = true;
+            audioChanged = true;
           }
 
-          if (hasAudioUpdated) {
+          if (audioChanged) {
             ans.anwserValue = JSON.stringify(nextUrls);
+            hasSpiralDataUpdated = true;
           }
         }
 
-        if (hasAudioUpdated) {
+        if (hasSpiralDataUpdated) {
           payload.spiralData = JSON.stringify(parsedQuestions);
         }
       } catch (audioErr: any) {
@@ -908,6 +952,7 @@ export function SFormResult({
               dvhc2025={dvhc2025}
               baseUrl={resolvedBaseUrl}
               readOnly={isLocked}
+              displayMode={displayMode}
               onChange={(q, v, ans) => handleOnChange(q, v, ans as AnswerItem | undefined)}
             />
           );

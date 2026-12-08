@@ -52,15 +52,16 @@ function normalizeImageUri(uri: string, basePath?: string): string {
   }
   
   // Plain relative path (no scheme)
-  // e.g., 20260316/xxx.jpg
-  if (basePath && !uri.startsWith('/')) {
+  // e.g., 20260316/xxx.jpg or /uploaded/20260316/xxx.jpg
+  if (basePath && (!uri.startsWith('/') || uri.startsWith('/uploaded/'))) {
     const cleanBase = basePath.replace(/\/$/, ''); // Remove trailing slash
+    const relPath = uri.replace(/^\/+uploaded\//i, '');
     // Check if basePath already has file:// scheme
     if (cleanBase.startsWith('file://')) {
-      return `${cleanBase}/${uri}`;
+      return `${cleanBase}/${relPath}`;
     }
     // basePath is plain path, add file:// scheme
-    return `file://${cleanBase}/${uri}`;
+    return `file://${cleanBase}/${relPath}`;
   }
   
   // Absolute local path without file:// scheme

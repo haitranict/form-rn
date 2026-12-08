@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
   boxChecked: { borderColor: '#4285F4', backgroundColor: '#4285F4' },
   checkmark: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  label: { fontSize: 15, color: '#202124', flex: 1 },
+  label: { fontSize: 13.5, color: '#202124', flex: 1 },
   otherInput: {
     marginLeft: 30, borderWidth: 1, borderColor: '#DADCE0',
     borderRadius: 6, paddingHorizontal: 10, paddingVertical: 6,

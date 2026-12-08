@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     minWidth: 200,
   },
-  text: { flex: 1, fontSize: 16, color: '#202124' },
+  text: { flex: 1, fontSize: 14, color: '#202124' },
   placeholder: { color: '#9AA0A6' },
   icon: { fontSize: 18 },
   modalBackdrop: {
