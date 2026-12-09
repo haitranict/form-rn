@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type {
   SFormData,
   Question,
@@ -88,6 +88,17 @@ export function useSFormHandlers({
   onSetDistrict,
   onSetTown,
 }: HandlersOptions) {
+  const latestFormDataRef = useRef<SFormData | null>(formData);
+  const latestCheckListRef = useRef<CheckListItem[]>(checkList);
+
+  useEffect(() => {
+    latestFormDataRef.current = formData;
+  }, [formData]);
+
+  useEffect(() => {
+    latestCheckListRef.current = checkList;
+  }, [checkList]);
+
   /**
    * handleOnChange - logic chính, mirror 1:1 từ web
    *
@@ -101,11 +112,13 @@ export function useSFormHandlers({
       value: unknown,
       answerItem?: AnswerItem
     ) => {
-      if (!formData) return;
+      const currentFormData = latestFormDataRef.current;
+      const currentCheckList = latestCheckListRef.current;
+      if (!currentFormData) return;
 
       try {
-        let questions: Question[] = JSON.parse(formData.formData);
-        let cl = [...checkList];
+        let questions: Question[] = JSON.parse(currentFormData.formData);
+        let cl = [...currentCheckList];
 
         const qIdx = questions.findIndex(
           (q) => q.questionId === question.questionId
@@ -216,7 +229,7 @@ export function useSFormHandlers({
               }
 
               // Special: form 17
-              if (question.questionId === 1 && formData.id === 17) {
+              if (question.questionId === 1 && currentFormData.id === 17) {
                 q.anwserItem.forEach((a) => {
                   if (a.anwserValue && a.anwserName === 'No') {
                     cl = cl.map((item) =>
@@ -231,7 +244,7 @@ export function useSFormHandlers({
               }
 
               // Special: form 30
-              if (question.questionId === 1 && formData.id === 30) {
+              if (question.questionId === 1 && currentFormData.id === 30) {
                 q.anwserItem.forEach((a) => {
                   if (a.anwserValue && a.anwserName === 'A') {
                     cl = cl.map((item) =>
@@ -443,16 +456,18 @@ export function useSFormHandlers({
         cl = applyQuestionEnd(cl);
 
         const nextFormData: SFormData = {
-          ...formData,
+          ...currentFormData,
           formData: JSON.stringify(questions),
         };
 
+        latestFormDataRef.current = nextFormData;
+        latestCheckListRef.current = cl;
         onUpdate(nextFormData, cl);
       } catch (err) {
         console.error('handleOnChange error:', err);
       }
     },
-    [formData, checkList, onUpdate, onSetDistrict, onSetTown]
+    [onUpdate, onSetDistrict, onSetTown]
   );
 
   return { handleOnChange };

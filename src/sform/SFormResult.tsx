@@ -63,9 +63,9 @@ export interface SFormResultProps {
   /** Custom camera handler - inject từ parent app nếu đã có camera */
   onCameraCapture?: (questionId: number, callback: (imageUri: string) => void) => void;
   /** Image: Pick from gallery handler */
-  onPickImageFromGallery?: (questionId: number, callback: (imageUri: string) => void) => void;
+  onPickImageFromGallery?: (questionId: number, callback: (imageUri: string | string[]) => void) => void;
   /** Image: Capture from camera handler */
-  onCaptureImageFromCamera?: (questionId: number, callback: (imageUri: string) => void) => void;
+  onCaptureImageFromCamera?: (questionId: number, callback: (imageUri: string | string[]) => void) => void;
   /** Audio: Record audio handler */
   onRecordAudio?: (questionId: number, callback: (audioUri: string) => void) => void;
   /** Audio: Pick audio file from document handler */
@@ -452,10 +452,12 @@ export function SFormResult({
   const handlePickImageFromGallery = useCallback(
     (question: Question) => {
       if (onPickImageFromGallery) {
-        onPickImageFromGallery(question.questionId, (imageUri: string) => {
-          console.log(`[handlePickImageFromGallery] Received new image: "${imageUri}"`);
-          const normalizedUri = normalizeUploadUrl(imageUri);
-          handleOnChange(question, JSON.stringify([normalizedUri]));
+        onPickImageFromGallery(question.questionId, (imageUri: string | string[]) => {
+          const uris = Array.isArray(imageUri) ? imageUri : [imageUri];
+          const normalizedUris = uris.filter(Boolean).map((u) => normalizeUploadUrl(u));
+          if (normalizedUris.length === 0) return;
+          console.log('[handlePickImageFromGallery] Received images:', normalizedUris);
+          handleOnChange(question, JSON.stringify(normalizedUris));
         });
       }
     },
@@ -465,10 +467,12 @@ export function SFormResult({
   const handleCaptureImageFromCamera = useCallback(
     (question: Question) => {
       if (onCaptureImageFromCamera) {
-        onCaptureImageFromCamera(question.questionId, (imageUri: string) => {
-          console.log(`[handleCaptureImageFromCamera] Received new image: "${imageUri}"`);
-          const normalizedUri = normalizeUploadUrl(imageUri);
-          handleOnChange(question, JSON.stringify([normalizedUri]));
+        onCaptureImageFromCamera(question.questionId, (imageUri: string | string[]) => {
+          const uris = Array.isArray(imageUri) ? imageUri : [imageUri];
+          const normalizedUris = uris.filter(Boolean).map((u) => normalizeUploadUrl(u));
+          if (normalizedUris.length === 0) return;
+          console.log('[handleCaptureImageFromCamera] Received images:', normalizedUris);
+          handleOnChange(question, JSON.stringify(normalizedUris));
         });
       }
     },

@@ -22,9 +22,9 @@ export interface SFormResultProps {
     /** Custom camera handler - inject từ parent app nếu đã có camera */
     onCameraCapture?: (questionId: number, callback: (imageUri: string) => void) => void;
     /** Image: Pick from gallery handler */
-    onPickImageFromGallery?: (questionId: number, callback: (imageUri: string) => void) => void;
+    onPickImageFromGallery?: (questionId: number, callback: (imageUri: string | string[]) => void) => void;
     /** Image: Capture from camera handler */
-    onCaptureImageFromCamera?: (questionId: number, callback: (imageUri: string) => void) => void;
+    onCaptureImageFromCamera?: (questionId: number, callback: (imageUri: string | string[]) => void) => void;
     /** Audio: Record audio handler */
     onRecordAudio?: (questionId: number, callback: (audioUri: string) => void) => void;
     /** Audio: Pick audio file from document handler */
