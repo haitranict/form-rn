@@ -9,6 +9,6 @@ interface Props {
     /** DVHC 2025 data - if provided, will use this instead of provinces/districts/towns */
     dvhc2025?: Province2025[];
 }
-export declare function AnswerAddress({ question, provinces, districts, towns, onChange, dvhc2025 }: Props): React.JSX.Element;
+export declare function AnswerAddress({ question, onChange, dvhc2025 }: Props): React.JSX.Element;
 export {};
 //# sourceMappingURL=AnswerAddress.d.ts.map

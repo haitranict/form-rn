@@ -34,10 +34,10 @@ import { FormIntro } from './components/FormIntro';
 import { FormTimer } from './components/FormTimer';
 import { getCachedFormItem } from './utils/formCache';
 import { setDefaultBaseUrl, getDefaultBaseUrl } from './utils/bannerUtils';
-import { dvhcvnData } from '../data';
+import { dvhc2025Data } from '../data';
 
-// Địa phương (tỉnh/huyện/xã) - Old structure: Province → District → Town
-const provinceData = dvhcvnData?.data || [];
+// Địa phương 2 cấp mặc định (Tỉnh/Thành phố → Phường/Xã)
+const defaultDvhc2025Data: Province2025[] = (dvhc2025Data as { data?: Province2025[] })?.data || [];
 
 // ============================================================
 // Props
@@ -939,7 +939,7 @@ export function SFormResult({
               key={question.questionId}
               question={question}
               checkItem={clItem}
-              provinces={provinceData}
+              provinces={[]}
               districts={state.dataDistrict}
               towns={state.dataTown}
               cameraImages={state.imageQuestion}
@@ -953,7 +953,7 @@ export function SFormResult({
               onRecordAudio={handleRecordAudio}
               onPickAudioFromFiles={handlePickAudioFromFiles}
               filesBasePath={filesBasePath}
-              dvhc2025={dvhc2025}
+              dvhc2025={dvhc2025 || defaultDvhc2025Data}
               baseUrl={resolvedBaseUrl}
               readOnly={isLocked}
               displayMode={displayMode}

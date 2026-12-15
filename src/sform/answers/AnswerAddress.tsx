@@ -3,7 +3,10 @@ import {
   View, Text, TextInput, TouchableOpacity, Modal, FlatList,
   StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import type { Question, AnswerItem, Province, District, Town, Province2025, Ward2025 } from '../types/sform.types';
+import { dvhc2025Data } from '../../data';
+import type { Question, AnswerItem, Province, District, Town, Province2025 } from '../types/sform.types';
+
+const DEFAULT_DVHC_2025: Province2025[] = (dvhc2025Data as { data?: Province2025[] })?.data || [];
 
 interface Props {
   question: Question;
@@ -78,23 +81,22 @@ function SearchModal({
   );
 }
 
-export function AnswerAddress({ question, provinces, districts, towns, onChange, dvhc2025 }: Props) {
+export function AnswerAddress({ question, onChange, dvhc2025 }: Props) {
   const [showProvince, setShowProvince] = useState(false);
-  const [showDistrict, setShowDistrict] = useState(false);
   const [showTown, setShowTown] = useState(false);
 
-  const useDVHC2025 = !!dvhc2025;
+  const provinceList = dvhc2025 && dvhc2025.length > 0 ? dvhc2025 : DEFAULT_DVHC_2025;
 
   // Get selected province to filter wards
   const selectedProvinceItem = question.anwserItem.find((a) => a.id === 2);
   const selectedProvinceName = selectedProvinceItem?.anwserValue || '';
 
-  // Get wards for selected province (DVHC 2025 mode)
+  // Get wards for selected province (DVHC 2025 - 2 cấp)
   const wards2025 = useMemo(() => {
-    if (!useDVHC2025 || !selectedProvinceName || !dvhc2025) return [];
-    const province = dvhc2025.find((p) => p.name === selectedProvinceName);
+    if (!selectedProvinceName) return [];
+    const province = provinceList.find((p) => p.name === selectedProvinceName);
     return province?.level2s || [];
-  }, [useDVHC2025, selectedProvinceName, dvhc2025]);
+  }, [selectedProvinceName, provinceList]);
 
   const getItem = (id: number) => question.anwserItem.find((a) => a.id === id);
 
@@ -128,7 +130,7 @@ export function AnswerAddress({ question, provinces, districts, towns, onChange,
               </TouchableOpacity>
               <SearchModal
                 visible={showProvince}
-                data={useDVHC2025 ? (dvhc2025 || []) : provinces}
+                data={provinceList}
                 labelKey="name"
                 title="Chọn Tỉnh/Thành"
                 onSelect={(p) => onChange(question, p, item)}
@@ -138,35 +140,11 @@ export function AnswerAddress({ question, provinces, districts, towns, onChange,
           );
         }
         if (item.id === 3) {
-          // Skip district field in DVHC 2025 mode
-          if (useDVHC2025) return null;
-
-          return (
-            <View key={item.id} style={styles.field}>
-              <Text style={styles.fieldLabel}>{item.anwserName}</Text>
-              <TouchableOpacity
-                style={[styles.picker, districts.length === 0 && styles.disabled]}
-                onPress={() => districts.length > 0 && setShowDistrict(true)}
-              >
-                <Text style={[styles.pickerText, !item.anwserValue && styles.placeholder]}>
-                  {item.anwserValue || 'Chọn quận/huyện'}
-                </Text>
-                <Text>▼</Text>
-              </TouchableOpacity>
-              <SearchModal
-                visible={showDistrict}
-                data={districts}
-                labelKey="name"
-                title="Chọn Quận/Huyện"
-                onSelect={(d) => onChange(question, d, item)}
-                onClose={() => setShowDistrict(false)}
-              />
-            </View>
-          );
+          // Hành chính 2 cấp mặc định: bỏ qua Quận/Huyện
+          return null;
         }
         if (item.id === 4) {
-          const wardData = useDVHC2025 ? wards2025 : towns;
-          const isDisabled = wardData.length === 0;
+          const isDisabled = wards2025.length === 0;
 
           return (
             <View key={item.id} style={styles.field}>
@@ -182,7 +160,7 @@ export function AnswerAddress({ question, provinces, districts, towns, onChange,
               </TouchableOpacity>
               <SearchModal
                 visible={showTown}
-                data={wardData}
+                data={wards2025}
                 labelKey="name"
                 title="Chọn Phường/Xã"
                 onSelect={(t) => onChange(question, t, item)}
@@ -203,23 +181,23 @@ const styles = StyleSheet.create({
   fieldLabel: { fontSize: 13, color: '#5F6368', marginBottom: 4, fontWeight: '500' },
   input: {
     borderWidth: 1, borderColor: '#DADCE0', borderRadius: 8,
-    paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: '#202124',
+    paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: '#202124',
   },
   picker: {
     flexDirection: 'row', alignItems: 'center',
     borderWidth: 1, borderColor: '#DADCE0', borderRadius: 8,
-    height: 48, paddingHorizontal: 12,
+    height: 44, paddingHorizontal: 12,
   },
   disabled: { backgroundColor: '#F8F9FA', opacity: 0.6 },
-  pickerText: { flex: 1, fontSize: 16, color: '#202124' },
+  pickerText: { flex: 1, fontSize: 14, color: '#202124' },
   placeholder: { color: '#9AA0A6' },
   overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
   sheet: { backgroundColor: '#fff', borderTopLeftRadius: 16, borderTopRightRadius: 16, maxHeight: '70%' },
-  sheetTitle: { textAlign: 'center', fontWeight: '600', fontSize: 16, padding: 16 },
+  sheetTitle: { textAlign: 'center', fontWeight: '600', fontSize: 15, padding: 14 },
   search: {
     marginHorizontal: 12, marginBottom: 8, borderWidth: 1, borderColor: '#DADCE0',
-    borderRadius: 8, paddingHorizontal: 12, height: 40, fontSize: 16,
+    borderRadius: 8, paddingHorizontal: 12, height: 40, fontSize: 14,
   },
-  option: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#DADCE0' },
-  optionText: { fontSize: 16, color: '#202124' },
+  option: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#DADCE0' },
+  optionText: { fontSize: 14, color: '#202124' },
 });
