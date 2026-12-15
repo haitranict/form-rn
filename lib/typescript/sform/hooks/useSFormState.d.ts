@@ -13,7 +13,5 @@ export declare function useSFormState(): {
     addCameraImage: (questionId: number, imageData: string) => void;
     deleteCameraImage: (index: number) => void;
     deleteUploadedImage: (questionId: number, imageUrl: string) => void;
-    setDataDistrict: (dataDistrict: import("../types/sform.types").District[]) => void;
-    setDataTown: (dataTown: import("../types/sform.types").Town[]) => void;
 };
 //# sourceMappingURL=useSFormState.d.ts.map

@@ -20,8 +20,6 @@ const INITIAL_STATE: SFormState = {
   selectedEmployee: null,
   selectedShop: null,
   imageQuestion: [],
-  dataDistrict: [],
-  dataTown: [],
   sended: false,
   resultId: 0,
   loading: true,
@@ -55,7 +53,21 @@ export function useSFormState() {
    */
   const initForm = useCallback(
     (raw: SFormData, employees: Employee[], shops: Shop[]) => {
-      const questions: Question[] = JSON.parse(raw.formData);
+      const rawQuestions: Question[] = JSON.parse(raw.formData);
+      // Loại bỏ Quận/Huyện (id === 3) cho câu hỏi Địa chỉ (anwserType === 11) - chỉ lưu 2 cấp
+      const questions: Question[] = rawQuestions.map((q) => {
+        if (q.anwserItem?.[0]?.anwserType === 11) {
+          return {
+            ...q,
+            anwserItem: q.anwserItem.filter((a) => a.id !== 3),
+          };
+        }
+        return q;
+      });
+      const normalizedRaw: SFormData = {
+        ...raw,
+        formData: JSON.stringify(questions),
+      };
       const checkList: CheckListItem[] = questions.map((q) => ({
         questionId: q.questionId,
         isShow: true,
@@ -63,7 +75,7 @@ export function useSFormState() {
       }));
       setState((prev) => ({
         ...prev,
-        formData: raw,
+        formData: normalizedRaw,
         checkList,
         employees,
         shops,
@@ -148,20 +160,6 @@ export function useSFormState() {
     []
   );
 
-  const setDataDistrict = useCallback(
-    (dataDistrict: import('../types/sform.types').District[]) => {
-      setState((prev) => ({ ...prev, dataDistrict, dataTown: [] }));
-    },
-    []
-  );
-
-  const setDataTown = useCallback(
-    (dataTown: import('../types/sform.types').Town[]) => {
-      setState((prev) => ({ ...prev, dataTown }));
-    },
-    []
-  );
-
   return {
     state,
     // setters
@@ -177,7 +175,5 @@ export function useSFormState() {
     addCameraImage,
     deleteCameraImage,
     deleteUploadedImage,
-    setDataDistrict,
-    setDataTown,
   };
 }

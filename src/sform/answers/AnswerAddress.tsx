@@ -139,10 +139,6 @@ export function AnswerAddress({ question, onChange, dvhc2025 }: Props) {
             </View>
           );
         }
-        if (item.id === 3) {
-          // Hành chính 2 cấp mặc định: bỏ qua Quận/Huyện
-          return null;
-        }
         if (item.id === 4) {
           const isDisabled = wards2025.length === 0;
 

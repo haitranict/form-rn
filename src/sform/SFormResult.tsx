@@ -150,8 +150,6 @@ export function SFormResult({
     addCameraImage,
     deleteCameraImage,
     deleteUploadedImage,
-    setDataDistrict,
-    setDataTown,
   } = useSFormState();
 
   // Base URL: ưu tiên webUrl từ formData -> apiConfig.baseUrl -> getDefaultBaseUrl()
@@ -227,8 +225,6 @@ export function SFormResult({
     formData: state.formData,
     checkList: state.checkList,
     onUpdate: updateFormData,
-    onSetDistrict: setDataDistrict,
-    onSetTown: setDataTown,
   });
 
   // Chặn mọi thay đổi khi form bị khoá
@@ -541,7 +537,15 @@ export function SFormResult({
 
         for (const q of parsedQuestions) {
           const ans = q.anwserItem?.[0];
-          if (!ans || !ans.anwserValue) continue;
+          if (!ans) continue;
+
+          // Địa chỉ 2 cấp: đảm bảo bản kết quả lưu không còn id === 3 (Quận/Huyện)
+          if (ans.anwserType === 11 && q.anwserItem.some((a) => a.id === 3)) {
+            q.anwserItem = q.anwserItem.filter((a) => a.id !== 3);
+            hasSpiralDataUpdated = true;
+          }
+
+          if (!ans.anwserValue) continue;
 
           // Ảnh / Camera: bổ sung prefix /uploaded/ vào metadata khi đẩy lên hệ thống
           if (ans.anwserType === 7 || ans.anwserType === 8) {
@@ -940,8 +944,8 @@ export function SFormResult({
               question={question}
               checkItem={clItem}
               provinces={[]}
-              districts={state.dataDistrict}
-              towns={state.dataTown}
+              districts={[]}
+              towns={[]}
               cameraImages={state.imageQuestion}
               onCapture={handleCapture}
               onDeleteCameraImage={deleteCameraImage}

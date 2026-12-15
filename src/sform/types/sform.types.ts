@@ -209,8 +209,6 @@ export interface SFormState {
   selectedEmployee: Employee | null;
   selectedShop: Shop | null;
   imageQuestion: { index: number; questionId: number; imageData: string }[];
-  dataDistrict: District[];
-  dataTown: Town[];
   sended: boolean;
   resultId: number;
   loading: boolean;

@@ -150,8 +150,6 @@ export interface SFormState {
         questionId: number;
         imageData: string;
     }[];
-    dataDistrict: District[];
-    dataTown: Town[];
     sended: boolean;
     resultId: number;
     loading: boolean;

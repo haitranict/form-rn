@@ -5,7 +5,6 @@ import type {
   CheckListItem,
   AnswerItem,
   GridRowValue,
-  District,
 } from '../types/sform.types';
 
 // ============================================================
@@ -16,8 +15,6 @@ interface HandlersOptions {
   formData: SFormData | null;
   checkList: CheckListItem[];
   onUpdate: (nextFormData: SFormData, nextCheckList: CheckListItem[]) => void;
-  onSetDistrict: (districts: District[]) => void;
-  onSetTown: (towns: import('../types/sform.types').Town[]) => void;
 }
 
 /** Utility: show/hide các câu hỏi từ index trở đi */
@@ -85,8 +82,6 @@ export function useSFormHandlers({
   formData,
   checkList,
   onUpdate,
-  onSetDistrict,
-  onSetTown,
 }: HandlersOptions) {
   const latestFormDataRef = useRef<SFormData | null>(formData);
   const latestCheckListRef = useRef<CheckListItem[]>(checkList);
@@ -387,10 +382,13 @@ export function useSFormHandlers({
             break;
           }
 
-          // ---- 11: Address ----
+          // ---- 11: Address (2 cấp: Số nhà/Đường, Tỉnh/TP, Phường/Xã) ----
           case 11: {
             applyNextStep(q.anwserItem[0].nextStep);
             if (!answerItem) break;
+
+            // Đảm bảo loại bỏ id === 3 (Quận/Huyện) nếu còn tồn tại
+            q.anwserItem = q.anwserItem.filter((a) => a.id !== 3);
 
             const aIdx = q.anwserItem.findIndex((a) => a.id === answerItem.id);
             if (aIdx === -1) break;
@@ -402,26 +400,15 @@ export function useSFormHandlers({
                 anwserValue: String(value ?? ''),
               };
             } else if (answerItem.id === 2) {
-              // Province selected
-              const province = value as { name: string; level2s?: District[] } | null;
-              onSetDistrict(province?.level2s ?? []);
-              // Reset district + town
+              // Province selected -> reset town (id === 4)
+              const province = value as { name: string } | null;
               q.anwserItem = q.anwserItem.map((a, i) => {
-                if (a.id === 3 || a.id === 4) return { ...a, anwserValue: '', selectedItem: null };
+                if (a.id === 4) return { ...a, anwserValue: '', selectedItem: null };
                 if (i === aIdx) return { ...a, anwserValue: province?.name ?? '', selectedItem: value };
                 return a;
               });
-            } else if (answerItem.id === 3) {
-              // District selected
-              const district = value as { name: string; level3s?: import('../types/sform.types').Town[] } | null;
-              onSetTown(district?.level3s ?? []);
-              q.anwserItem = q.anwserItem.map((a, i) => {
-                if (a.id === 4) return { ...a, anwserValue: '', selectedItem: null };
-                if (i === aIdx) return { ...a, anwserValue: district?.name ?? '', selectedItem: value };
-                return a;
-              });
             } else {
-              // Town selected
+              // Ward/Town selected (id === 4)
               const town = value as { name: string } | null;
               q.anwserItem[aIdx] = {
                 ...q.anwserItem[aIdx],
@@ -467,7 +454,7 @@ export function useSFormHandlers({
         console.error('handleOnChange error:', err);
       }
     },
-    [onUpdate, onSetDistrict, onSetTown]
+    [onUpdate]
   );
 
   return { handleOnChange };
